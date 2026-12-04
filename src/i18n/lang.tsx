@@ -7,6 +7,7 @@ export type Lang = 'es' | 'en'
 
 type Ctx = {
   lang: Lang
+  setLang: (lang: Lang) => void
   toggle: () => void
   /** Elige el idioma actual de un texto bilingüe de los datos. */
   pick: (b: Bilingual) => string
@@ -35,7 +36,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const pick = useCallback((b: Bilingual) => b[lang], [lang])
   const t = useCallback((key: keyof typeof ui) => ui[key][lang], [lang])
 
-  const value = useMemo(() => ({ lang, toggle, pick, t }), [lang, toggle, pick, t])
+  const value = useMemo(() => ({ lang, setLang, toggle, pick, t }), [lang, toggle, pick, t])
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>
 }
 

@@ -1,89 +1,161 @@
 @import "tailwindcss";
 
+/* Departure Mono — Helena Zhang, SIL Open Font License 1.1.
+   Licencia completa en /fonts/DepartureMono-LICENSE.txt */
+@font-face {
+  font-family: "Departure Mono";
+  src: url("/fonts/DepartureMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
-  /* ---- Túnel / superficies ---- */
-  --color-tunnel: #0c1014;       /* fondo profundo, túnel */
-  --color-platform: #151b22;     /* superficies, andén */
-  --color-rail: #2a333d;         /* vías, bordes */
-  --color-cream: #e9eef3;        /* texto */
-  --color-safety: #ffd400;       /* línea amarilla de seguridad */
+  /* ---- NOCHE (tema por defecto) ---- */
+  --color-sky-top: #081426;      /* cielo alto */
+  --color-sky-bot: #10294a;      /* cielo bajo */
+  --color-night: #081426;        /* fondo sólido / texto invertido */
+  --color-platform: #122b4a;     /* tarjetas, superficies */
+  --color-rail: #2b4a73;         /* bordes, vías */
+  --color-cream: #e8f2ff;        /* texto */
+  --color-safety: #ffc93c;       /* amarillo de seguridad */
+  --color-glow: #4fd1c5;         /* acento: verde agua */
 
-  /* ---- Ramales (colores reales del subte porteño) ---- */
-  --color-line-a: #00a5df;       /* celeste  — Distribuidos */
-  --color-line-b: #e2241a;       /* rojo     — Sistemas */
-  --color-line-c: #1f6fc4;       /* azul     — Redes */
-  --color-line-d: #009c44;       /* verde    — Web */
-  --color-line-e: #8b3fb0;       /* violeta  — Datos */
-  --color-line-h: #ffd400;       /* amarillo — Juegos */
+  --color-city: #0d2340;         /* relleno de la ciudad */
+  --color-water: #1b4a77;        /* el río */
+  --color-building: #0b1d35;     /* edificios cercanos */
+  --color-building-far: #14365e; /* edificios lejanos */
+  --color-window: #ffc93c;       /* ventanas encendidas */
 
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sign: "Archivo", "Space Grotesk", ui-sans-serif, sans-serif;
+  /* ---- Ramales ---- */
+  --color-line-a: #22c3e6;
+  --color-line-b: #ef4444;
+  --color-line-c: #3b82f6;
+  --color-line-d: #22c55e;
+  --color-line-e: #a855f7;
+  --color-line-h: #ffc93c;
+
+  --font-display: "Departure Mono", ui-monospace, monospace;
+  --font-pixel: "Departure Mono", ui-monospace, monospace;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---- DÍA ---- */
+:root[data-theme='light'] {
+  --color-sky-top: #8ecbf2;
+  --color-sky-bot: #d9eefb;
+  --color-night: #0d2238;        /* texto sobre amarillo, chapas */
+  --color-platform: #ffffff;
+  --color-rail: #9bb8cf;
+  --color-cream: #0d2238;        /* el texto se da vuelta */
+  --color-safety: #f0a400;
+  --color-glow: #0f8f86;
+
+  --color-city: #eaf6ff;
+  --color-water: #7ec4e8;
+  --color-building: #b7d3e8;
+  --color-building-far: #cfe4f2;
+  --color-window: #5f90b5;
+
+  --color-line-a: #0097b8;
+  --color-line-b: #d32f2f;
+  --color-line-c: #1f5fd0;
+  --color-line-d: #14883f;
+  --color-line-e: #7b2fbf;
+  --color-line-h: #d79400;
 }
 
 html { scroll-behavior: smooth; }
 
 body {
-  background-color: var(--color-tunnel);
+  background-color: var(--color-sky-top);
   color: var(--color-cream);
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color .4s ease, color .4s ease;
 }
 
-/* Textura de túnel: luces de servicio que pasan de largo */
-.tunnel-bg::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -2;
+/* Departure Mono viene en un solo grosor: nada de negrita sintética,
+   que en una pixel font se ve sucia. El peso lo da el tamaño. */
+h1, h2, h3, .font-display, .font-pixel { font-family: var(--font-display); font-weight: 400; }
+.font-pixel { letter-spacing: 0.03em; }
+
+.pixelated { image-rendering: pixelated; shape-rendering: crispEdges; }
+
+/* ---------- animaciones del fondo ---------- */
+@keyframes twinkle   { 0%,100% { opacity: .15 } 50% { opacity: .9 } }
+@keyframes roll-slow { to { transform: translateX(-50%) } }
+@keyframes train-pass {
+  0%        { transform: translateX(-280px) }
+  55%, 100% { transform: translateX(calc(100vw + 120px)) }
+}
+@keyframes float-soft { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+
+/* bichitos de luz: deriva + parpadeo */
+@keyframes firefly {
+  0%   { transform: translate(0, 0);        opacity: 0 }
+  10%  { opacity: .9 }
+  50%  { transform: translate(40px, -28px); opacity: .35 }
+  90%  { opacity: .8 }
+  100% { transform: translate(-20px, -60px); opacity: 0 }
+}
+/* pajaritos: cruzan planeando */
+@keyframes bird-fly {
+  0%   { transform: translate(-80px, 0) }
+  100% { transform: translate(calc(100vw + 80px), -40px) }
+}
+@keyframes bird-flap { 0%,100% { transform: scaleY(1) } 50% { transform: scaleY(.45) } }
+
+.star         { animation: twinkle 4s ease-in-out infinite }
+.skyline-far  { animation: roll-slow 190s linear infinite }
+.skyline-near { animation: roll-slow 95s linear infinite }
+.pixel-train  { animation: train-pass 26s linear infinite }
+.float-soft   { animation: float-soft 5s ease-in-out infinite }
+.firefly      { animation: firefly 9s ease-in-out infinite }
+.bird         { animation: bird-fly 22s linear infinite }
+.bird-wing    { animation: bird-flap .5s ease-in-out infinite }
+
+/* ---------- barra de scroll del recorrido ----------
+   Deja de ser la barra del sistema: es un riel con un tren encima.
+   El color lo pone cada línea con la variable --line. */
+.track-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line, var(--color-rail)) transparent;
+  padding-bottom: 6px;
+}
+.track-scroll::-webkit-scrollbar { height: 16px; }
+.track-scroll::-webkit-scrollbar-track {
   background:
-    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(0, 165, 223, 0.10), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 80% 110%, rgba(139, 63, 176, 0.10), transparent 70%);
-  pointer-events: none;
+    linear-gradient(to bottom, transparent 6px, var(--color-rail) 6px, var(--color-rail) 10px, transparent 10px),
+    repeating-linear-gradient(90deg, var(--color-rail) 0 3px, transparent 3px 14px);
+  background-color: color-mix(in srgb, var(--color-rail) 22%, transparent);
 }
+.track-scroll::-webkit-scrollbar-thumb {
+  background: var(--line, var(--color-rail));
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  background-clip: padding-box;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--line, var(--color-rail)) 60%, transparent);
+}
+.track-scroll::-webkit-scrollbar-thumb:hover { border-top-width: 2px; border-bottom-width: 2px; }
 
-/* Línea amarilla de seguridad, al pie de la pantalla */
 .safety-line {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
+  bottom: 0; left: 0; right: 0;
+  height: 4px;
   z-index: 30;
   background: repeating-linear-gradient(
     90deg,
-    var(--color-safety) 0 28px,
-    rgba(255, 212, 0, 0.25) 28px 44px
+    var(--color-safety) 0 24px,
+    color-mix(in srgb, var(--color-safety) 25%, transparent) 24px 40px
   );
-  opacity: 0.55;
+  opacity: .65;
   pointer-events: none;
 }
-
-/* Trencito que cruza el fondo cada tanto */
-.ghost-train {
-  position: fixed;
-  bottom: 14px;
-  left: -220px;
-  z-index: 0;
-  opacity: 0.35;
-  pointer-events: none;
-  animation: cross 34s linear infinite;
-}
-@keyframes cross {
-  0%, 72%  { transform: translateX(0); }
-  100%     { transform: translateX(calc(100vw + 260px)); }
-}
-
-/* Dibujado de vías */
-.draw-track {
-  stroke-dasharray: var(--len, 1200);
-  stroke-dashoffset: var(--len, 1200);
-  animation: draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-@keyframes draw { to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ghost-train { animation: none; display: none; }
-  .draw-track { animation: none; stroke-dashoffset: 0; }
-  html { scroll-behavior: auto; }
+  .star, .skyline-far, .skyline-near, .pixel-train,
+  .float-soft, .firefly, .bird, .bird-wing { animation: none }
+  html { scroll-behavior: auto }
 }

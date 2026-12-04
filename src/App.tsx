@@ -1,36 +1,50 @@
-import { useState } from 'react'
-import { About } from './components/About'
-import { Contact } from './components/Contact'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect } from 'react'
 import { Footer } from './components/Footer'
-import { GhostTrain } from './components/GhostTrain'
-import { Hero } from './components/Hero'
-import { LineProgress } from './components/LineProgress'
+import { Home } from './components/Home'
+import { LineView } from './components/LineView'
 import { Nav } from './components/Nav'
-import { Projects } from './components/Projects'
-import type { CategoryId } from './data/types'
+import { PixelBackground } from './components/PixelBackground'
 import { LangProvider } from './i18n/lang'
+import { scrollToAnchor, useRoute } from './router'
 
 export default function App() {
-  const [openCategory, setOpenCategory] = useState<CategoryId | null>('distributed')
+  const route = useRoute()
 
-  /** Desde el mapa del hero: abrir ese ramal y bajar a proyectos. */
-  const pickFromMap = (id: CategoryId) => {
-    setOpenCategory(id)
-    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })
-  }
+  /** Una clave por pantalla: cambiarla dispara la transición. */
+  const viewKey = route.view === 'line' ? `line:${route.id}` : 'home'
+  const anchor = route.view === 'home' ? route.anchor : undefined
+
+  useEffect(() => {
+    if (anchor) {
+      // esperamos a que la sección esté montada antes de bajar
+      requestAnimationFrame(() => scrollToAnchor(anchor))
+    } else {
+      window.scrollTo({ top: 0 })
+    }
+  }, [viewKey, anchor])
 
   return (
     <LangProvider>
-      <div className="tunnel-bg">
-        <Nav />
-        <LineProgress />
-        <GhostTrain />
+      <div className="min-h-screen">
+        <PixelBackground />
+        <Nav route={route} />
+
         <main>
-          <Hero onPick={pickFromMap} />
-          <About />
-          <Projects open={openCategory} setOpen={setOpenCategory} />
-          <Contact />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={viewKey}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {route.view === 'home' && <Home />}
+              {route.view === 'line' && <LineView id={route.id} openProject={route.project} />}
+            </motion.div>
+          </AnimatePresence>
         </main>
+
         <Footer />
         <div className="safety-line" aria-hidden="true" />
       </div>
