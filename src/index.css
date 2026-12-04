@@ -1,49 +1,89 @@
 @import "tailwindcss";
 
 @theme {
-  /* ---- Paleta base: cambiala a gusto, todo el sitio la usa ---- */
-  --color-ink: #0b1020;          /* fondo profundo */
-  --color-ink-soft: #141a2e;     /* superficies */
-  --color-accent: #7c5cff;       /* acento principal */
-  --color-accent-2: #22d3ee;     /* acento secundario */
-  --color-cream: #e8eaf2;        /* texto */
+  /* ---- Túnel / superficies ---- */
+  --color-tunnel: #0c1014;       /* fondo profundo, túnel */
+  --color-platform: #151b22;     /* superficies, andén */
+  --color-rail: #2a333d;         /* vías, bordes */
+  --color-cream: #e9eef3;        /* texto */
+  --color-safety: #ffd400;       /* línea amarilla de seguridad */
+
+  /* ---- Ramales (colores reales del subte porteño) ---- */
+  --color-line-a: #00a5df;       /* celeste  — Distribuidos */
+  --color-line-b: #e2241a;       /* rojo     — Sistemas */
+  --color-line-c: #1f6fc4;       /* azul     — Redes */
+  --color-line-d: #009c44;       /* verde    — Web */
+  --color-line-e: #8b3fb0;       /* violeta  — Datos */
+  --color-line-h: #ffd400;       /* amarillo — Juegos */
 
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sign: "Archivo", "Space Grotesk", ui-sans-serif, sans-serif;
 }
 
 html { scroll-behavior: smooth; }
 
 body {
-  background-color: var(--color-ink);
+  background-color: var(--color-tunnel);
   color: var(--color-cream);
   font-family: var(--font-display);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-/* Fondo animado sutil: dos manchas de color que respiran */
-.aurora::before,
-.aurora::after {
+/* Textura de túnel: luces de servicio que pasan de largo */
+.tunnel-bg::before {
   content: "";
   position: fixed;
-  inset: auto;
-  width: 45rem;
-  height: 45rem;
-  border-radius: 9999px;
-  filter: blur(120px);
-  opacity: 0.22;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(0, 165, 223, 0.10), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 110%, rgba(139, 63, 176, 0.10), transparent 70%);
   pointer-events: none;
-  z-index: -1;
-  animation: drift 22s ease-in-out infinite alternate;
 }
-.aurora::before { background: var(--color-accent);   top: -12rem; left: -10rem; }
-.aurora::after  { background: var(--color-accent-2); bottom: -14rem; right: -10rem; animation-delay: -8s; }
 
-@keyframes drift {
-  from { transform: translate3d(0,0,0) scale(1); }
-  to   { transform: translate3d(4rem,3rem,0) scale(1.15); }
+/* Línea amarilla de seguridad, al pie de la pantalla */
+.safety-line {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 30;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-safety) 0 28px,
+    rgba(255, 212, 0, 0.25) 28px 44px
+  );
+  opacity: 0.55;
+  pointer-events: none;
 }
+
+/* Trencito que cruza el fondo cada tanto */
+.ghost-train {
+  position: fixed;
+  bottom: 14px;
+  left: -220px;
+  z-index: 0;
+  opacity: 0.35;
+  pointer-events: none;
+  animation: cross 34s linear infinite;
+}
+@keyframes cross {
+  0%, 72%  { transform: translateX(0); }
+  100%     { transform: translateX(calc(100vw + 260px)); }
+}
+
+/* Dibujado de vías */
+.draw-track {
+  stroke-dasharray: var(--len, 1200);
+  stroke-dashoffset: var(--len, 1200);
+  animation: draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora::before, .aurora::after { animation: none; }
+  .ghost-train { animation: none; display: none; }
+  .draw-track { animation: none; stroke-dashoffset: 0; }
   html { scroll-behavior: auto; }
 }

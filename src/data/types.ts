@@ -11,10 +11,16 @@ export type CategoryId =
 
 export type Category = {
   id: CategoryId
+  /** Letra del ramal, como en el subte: A, B, C, D, E, H. */
+  line: string
   name: Bilingual
+  /** Nombre corto, para el mapa de red del hero. */
+  short: Bilingual
   blurb: Bilingual
-  /** Emoji o inicial que se muestra en la cabecera de la categoría. */
-  glyph: string
+  /** Clase de Tailwind con el color del ramal, ej. 'text-line-a'. */
+  color: string
+  /** Color crudo, para SVG y estilos inline. */
+  hex: string
 }
 
 export type Project = {

@@ -4,12 +4,15 @@ import { categories } from '../data/categories'
 import { projects } from '../data/projects'
 import type { CategoryId, Project } from '../data/types'
 import { useLang } from '../i18n/lang'
-import { ProjectCard } from './ProjectCard'
 import { ProjectModal } from './ProjectModal'
 
-export function Projects() {
+type Props = {
+  open: CategoryId | null
+  setOpen: (id: CategoryId | null) => void
+}
+
+export function Projects({ open, setOpen }: Props) {
   const { pick, t } = useLang()
-  const [open, setOpen] = useState<CategoryId | null>(categories[0].id)
   const [selected, setSelected] = useState<Project | null>(null)
 
   return (
@@ -22,47 +25,92 @@ export function Projects() {
       >
         {t('projectsTitle')}
       </motion.h2>
-      <p className="mt-3 max-w-lg text-cream/60">{t('projectsIntro')}</p>
+      <p className="mt-3 max-w-xl text-cream/55">{t('projectsIntro')}</p>
 
-      <div className="mt-10 space-y-3">
+      <div className="mt-12 space-y-2">
         {categories.map((cat) => {
           const items = projects.filter((p) => p.category === cat.id)
           if (items.length === 0) return null
           const isOpen = open === cat.id
 
           return (
-            <div key={cat.id} className="overflow-hidden rounded-2xl border border-white/10 bg-ink-soft/40">
+            <div key={cat.id}>
+              {/* cabecera del ramal */}
               <button
                 onClick={() => setOpen(isOpen ? null : cat.id)}
                 aria-expanded={isOpen}
-                className="flex w-full items-center gap-4 px-6 py-5 text-left transition-colors hover:bg-white/[0.03]"
+                className="group flex w-full items-center gap-4 rounded-xl px-3 py-4 text-left transition-colors hover:bg-white/[0.03]"
               >
-                <span className="text-xl text-accent-2" aria-hidden>{cat.glyph}</span>
-                <span className="flex-1">
+                {/* chapita de ramal, como en el subte */}
+                <span
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg font-black text-tunnel"
+                  style={{ backgroundColor: cat.hex }}
+                >
+                  {cat.line}
+                </span>
+
+                <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{pick(cat.name)}</span>
-                  <span className="block text-sm text-cream/50">{pick(cat.blurb)}</span>
+                  <span className="block truncate text-sm text-cream/45">{pick(cat.blurb)}</span>
                 </span>
-                <span className="shrink-0 text-xs text-cream/40">
-                  {items.length} {t('projectCount')}
+
+                <span className="hidden shrink-0 font-mono text-[11px] uppercase tracking-widest text-cream/35 sm:block">
+                  {items.length} {t('stationCount')}
                 </span>
-                <motion.span animate={{ rotate: isOpen ? 180 : 0 }} className="text-cream/50" aria-hidden>
+                <motion.span animate={{ rotate: isOpen ? 180 : 0 }} className="shrink-0 text-cream/40" aria-hidden>
                   ▾
                 </motion.span>
               </button>
 
+              {/* el ramal se despliega dibujando la vía */}
               <AnimatePresence initial={false}>
                 {isOpen && (
                   <motion.div
-                    key="panel"
+                    key="branch"
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: 'easeInOut' }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
                   >
-                    <div className="grid gap-4 px-6 pb-6 sm:grid-cols-2">
-                      {items.map((p) => (
-                        <ProjectCard key={p.id} project={p} onOpen={() => setSelected(p)} />
-                      ))}
+                    <div className="relative ml-[31px] pl-9 pt-2 pb-6">
+                      {/* la vía */}
+                      <motion.span
+                        className="absolute left-0 top-0 w-[6px] rounded-full"
+                        style={{ backgroundColor: cat.hex }}
+                        initial={{ height: 0 }}
+                        animate={{ height: '100%' }}
+                        transition={{ duration: 0.45, ease: 'easeOut' }}
+                      />
+
+                      <ul className="space-y-1">
+                        {items.map((p, i) => (
+                          <motion.li
+                            key={p.id}
+                            initial={{ opacity: 0, x: -12 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.12 + i * 0.07 }}
+                          >
+                            <button
+                              onClick={() => setSelected(p)}
+                              className="group/st relative flex w-full items-baseline gap-3 rounded-lg py-3 pl-2 pr-3 text-left transition-colors hover:bg-white/[0.04]"
+                            >
+                              {/* la estación */}
+                              <span
+                                className="absolute -left-[42px] top-5 h-3.5 w-3.5 rounded-full border-[3px] bg-tunnel transition-transform group-hover/st:scale-125"
+                                style={{ borderColor: cat.hex }}
+                              />
+                              <span className="min-w-0 flex-1">
+                                <span className="block font-semibold transition-colors group-hover/st:text-safety">
+                                  {p.title}
+                                </span>
+                                <span className="block text-sm text-cream/50">{pick(p.summary)}</span>
+                              </span>
+                              <span className="shrink-0 font-mono text-xs text-cream/30">{p.year}</span>
+                            </button>
+                          </motion.li>
+                        ))}
+                      </ul>
                     </div>
                   </motion.div>
                 )}

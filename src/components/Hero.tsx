@@ -1,50 +1,55 @@
 import { motion } from 'framer-motion'
 import { profile } from '../data/profile'
+import type { CategoryId } from '../data/types'
 import { useLang } from '../i18n/lang'
+import { NetworkMap } from './NetworkMap'
 
-export function Hero() {
+export function Hero({ onPick }: { onPick: (id: CategoryId) => void }) {
   const { pick, t } = useLang()
 
   return (
-    <section id="top" className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-6">
+    <section id="top" className="mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-6 pt-24 pb-16">
       <motion.p
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="text-sm uppercase tracking-[0.2em] text-accent-2"
+        className="text-center text-xs uppercase tracking-[0.3em] text-cream/45"
       >
         {pick(profile.role)}
       </motion.p>
 
-      <motion.h1
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.1 }}
-        className="mt-4 text-5xl font-bold tracking-tight sm:text-7xl"
-      >
-        {profile.name}
-      </motion.h1>
+      <div className="mt-6">
+        <NetworkMap onPick={onPick} />
+      </div>
 
       <motion.p
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-        className="mt-6 max-w-xl text-lg text-cream/70"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.6 }}
+        className="mx-auto mt-6 max-w-xl text-center text-cream/65"
       >
         {pick(profile.tagline)}
       </motion.p>
 
       <motion.a
-        href="#projects"
+        href="#about"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.35 }}
+        transition={{ delay: 1.75 }}
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.97 }}
-        className="mt-10 inline-flex w-fit items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-white shadow-lg shadow-accent/25"
+        className="mx-auto mt-8 inline-flex items-center gap-2 rounded-full bg-safety px-6 py-3 font-bold text-tunnel"
       >
         {t('heroCta')} <span aria-hidden>↓</span>
       </motion.a>
+
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.9 }}
+        className="mt-5 text-center font-mono text-xs uppercase tracking-widest text-cream/35"
+      >
+        {t('nextStation')} {t('navAbout')}
+      </motion.p>
     </section>
   )
 }

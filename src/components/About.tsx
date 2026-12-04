@@ -32,7 +32,7 @@ export function About() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-2">
+          <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-line-a">
             {t('skillsTitle')}
           </h3>
           <div className="mt-5 space-y-5">
@@ -43,7 +43,7 @@ export function About() {
                   {group.items.map((item) => (
                     <li
                       key={item}
-                      className="rounded-full border border-white/10 bg-ink-soft px-3 py-1 text-xs text-cream/80"
+                      className="rounded-full border border-rail bg-platform px-3 py-1 text-xs text-cream/80"
                     >
                       {item}
                     </li>
