@@ -70,8 +70,26 @@ export function Home() {
           </motion.button>
         </div>
 
-        {/* ---- columna derecha: la red ---- */}
+        {/* ---- columna derecha: la red, que ES el índice de proyectos ---- */}
         <div className="relative">
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="mb-4 border-2 border-safety/40 bg-platform/70 px-4 py-3"
+          >
+            <div className="flex items-center gap-2">
+              <motion.span
+                animate={{ opacity: [1, 0.25, 1] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                className="block h-2.5 w-2.5 bg-safety"
+                aria-hidden
+              />
+              <h2 className="font-display text-xl">{t('mapTitle')}</h2>
+            </div>
+            <p className="mt-2 text-base leading-relaxed text-cream/65">{t('mapHint')}</p>
+          </motion.div>
+
           <CabaMap />
           <p className="font-pixel mt-2 text-center text-xs uppercase text-cream/25">
             {t('mapCaption')}

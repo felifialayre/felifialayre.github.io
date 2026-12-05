@@ -45,6 +45,11 @@ export const ui = {
   notFound: { es: 'No encontramos esa estación.', en: 'We could not find that station.' },
   emptyLine: { es: 'Todavía no hay proyectos en esta línea.', en: 'No projects on this line yet.' },
   noImage: { es: 'Sin captura todavía', en: 'No screenshot yet' },
-  pickALine: { es: 'Elegí una línea', en: 'Pick a line' },
+  pickALine: { es: 'Empezá por el mapa', en: 'Start with the map' },
+  mapTitle: { es: 'Mis proyectos, en 6 líneas', en: 'My projects, on 6 lines' },
+  mapHint: {
+    es: 'Cada línea es una categoría. Clickeala para recorrer sus estaciones: cada estación es un proyecto.',
+    en: 'Each line is a category. Click one to ride its stations: every station is a project.',
+  },
   mapCaption: { es: 'Red de proyectos · Ciudad de Buenos Aires', en: 'Project network · City of Buenos Aires' },
 } satisfies Record<string, Bilingual>

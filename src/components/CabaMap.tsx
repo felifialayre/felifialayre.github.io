@@ -1,62 +1,98 @@
 import { motion } from 'framer-motion'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { categories } from '../data/categories'
 import { useLang } from '../i18n/lang'
 import { go } from '../router'
 
 /**
- * La red, dibujada sobre el contorno de la Ciudad de Buenos Aires.
+ * La red de proyectos, dibujada sobre el contorno REAL de la Ciudad de
+ * Buenos Aires.
  *
- * Los vértices salen de proyectar coordenadas reales (lat/lon) a la grilla
- * del SVG: el río y la Costanera al este, el Riachuelo serpenteando al sur
- * y la General Paz como arco al oeste. El hub está en Plaza de Mayo, así
- * que los ramales se abren hacia el oeste igual que el subte real.
+ * Nada de esto está dibujado a mano. El contorno sale del límite
+ * administrativo de CABA en OpenStreetMap (relación 3082668): 1950 vértices
+ * proyectados con una equirectangular corregida por latitud y simplificados
+ * con Douglas-Peucker y pasados por un filtro de espigas (Douglas-Peucker
+ * conserva los extremos de la costa del Puerto y eso genera picos que no
+ * existen en la silueta real). Quedan 29 vértices.
+ *
+ * Los recorridos son los del subte de verdad: cada quiebre es una estación
+ * real (Plaza de Mayo, Primera Junta, Plaza Italia, Constitución...)
+ * proyectada con la misma función, así que las vías caen exactamente donde
+ * corresponde sobre el mapa.
  */
-const VB = { x: 55, y: 25, w: 950, h: 965 }
+const VB = { x: -35, y: -35, w: 1058, h: 1180 }
 
-/**
- * Contorno de CABA, vértice por vértice: la punta de Núñez arriba, la costa
- * del Río de la Plata bajando al sudeste con el saliente de Puerto Madero y
- * la Reserva, el Riachuelo serpenteando al oeste hasta la punta de Villa
- * Riachuelo, y la General Paz subiendo en diagonal de vuelta al norte.
- */
-const CABA = [
-  // costa del Río de la Plata, de la punta de Núñez hacia el sudeste
-  [392, 66], [430, 92], [480, 132], [540, 180], [600, 228], [660, 272],
-  [720, 316], [772, 362], [818, 408], [856, 442],
-  // Puerto Nuevo, Puerto Madero y la Reserva Ecológica
-  [900, 462], [944, 480], [956, 520], [948, 556], [920, 592], [888, 626],
-  // La Boca
-  [856, 652], [820, 676],
-  // el Riachuelo, con sus meandros, hacia el sudoeste
-  [784, 668], [748, 684], [712, 668], [676, 700], [640, 716], [604, 712],
-  [568, 740], [528, 760], [492, 784], [456, 812], [420, 844], [386, 880],
-  [356, 920], [344, 948],
-  // Avenida General Paz, subiendo desde Villa Riachuelo
-  [310, 906], [272, 856], [236, 804], [204, 748], [176, 690], [150, 628],
-  [128, 566], [112, 520], [122, 468], [146, 414], [176, 360], [210, 308],
-  [248, 258], [288, 210], [328, 162], [362, 112],
-]
+const CABA = ([
+  [0, 554], [12, 792], [356, 1110], [549, 840], [605, 818], [708, 842],
+  [803, 808], [891, 732], [939, 623], [988, 595], [984, 570], [976, 554],
+  [938, 465], [888, 423], [833, 439], [833, 393], [842, 353], [846, 329],
+  [780, 286], [765, 259], [718, 265], [688, 250], [685, 239], [535, 156],
+  [447, 60], [414, 48], [377, 0], [158, 142],
+] as [number, number][])
   .map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x},${y}`)
   .join(' ') + ' Z'
 
 type Node = { id: string; track: string; x: number; y: number }
 
-/** El hub es Plaza de Mayo; las cabeceras, donde están de verdad. */
-const HUB = { x: 890, y: 504 }
+/** Plaza de Mayo. */
+const HUB = { x: 815, y: 506 }
 
 const NODES: Node[] = [
-  { id: 'web',         x: 440, y: 118, track: 'M 890,490 H 740 L 680,430 V 320 L 600,240 H 490 L 440,190 V 118' },
-  { id: 'systems',     x: 439, y: 378, track: 'M 890,498 H 800 L 740,438 H 560 L 500,378 H 439' },
-  { id: 'distributed', x: 507, y: 552, track: 'M 890,512 H 800 L 760,552 H 507' },
-  { id: 'data',        x: 462, y: 650, track: 'M 890,530 H 830 L 770,590 H 650 L 590,650 H 462' },
-  { id: 'games',       x: 705, y: 655, track: 'M 890,545 H 745 L 705,585 V 655' },
-  { id: 'networks',    x: 850, y: 600, track: 'M 890,520 V 600 H 850' },
+  { id: 'distributed', x: 316, y: 646, track: 'M 815,506 L 707,512 L 572,554 L 461,575 L 386,619 L 316,646' },
+  { id: 'systems',     x: 204, y: 302, track: 'M 821,471 L 768,479 L 642,479 L 491,385 L 397,372 L 297,335 L 204,302' },
+  { id: 'networks',    x: 764, y: 625, track: 'M 800,408 L 775,481 L 768,565 L 764,625' },
+  { id: 'web',         x: 354, y: 115, track: 'M 807,502 L 764,477 L 682,451 L 564,336 L 492,296 L 354,115' },
+  { id: 'data',        x: 354, y: 735, track: 'M 802,510 L 773,568 L 665,597 L 586,622 L 492,649 L 405,710 L 354,735' },
+  { id: 'games',       x: 646, y: 681, track: 'M 712,351 L 690,380 L 631,424 L 619,458 L 638,510 L 656,554 L 670,652 L 646,681' },
 ]
+
+/**
+ * Secuencia del recorrido automático: cada línea y, entre medio, un respiro
+ * sin nada resaltado. Así se nota que las líneas responden al mouse sin que
+ * el mapa quede parpadeando todo el tiempo.
+ */
+const DEMO: (string | null)[] = NODES.flatMap((node) => [node.id, null])
+/** Las transiciones duran casi un segundo: el resaltado entra y sale, no salta. */
+const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)'
+const DEMO_STEP = 2200
 
 export function CabaMap() {
   const { pick } = useLang()
-  const [hover, setHover] = useState<string | null>(null)
+  const [userHover, setUserHover] = useState<string | null>(null)
+  const [demoHover, setDemoHover] = useState<string | null>(null)
+  const resumeTimer = useRef<number | undefined>(undefined)
+  const [demoOn, setDemoOn] = useState(true)
+
+  // el recorrido solo corre si nadie está usando el mouse sobre el mapa
+  useEffect(() => {
+    if (!demoOn) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let step = 0
+    const id = window.setInterval(() => {
+      step = (step + 1) % DEMO.length
+      setDemoHover(DEMO[step])
+    }, DEMO_STEP)
+    return () => window.clearInterval(id)
+  }, [demoOn])
+
+  useEffect(() => () => window.clearTimeout(resumeTimer.current), [])
+
+  const enter = (id: string) => {
+    window.clearTimeout(resumeTimer.current)
+    setDemoOn(false)
+    setDemoHover(null)
+    setUserHover(id)
+  }
+
+  const leave = () => {
+    setUserHover(null)
+    // un respiro antes de retomar el recorrido, para no pelear con el mouse
+    resumeTimer.current = window.setTimeout(() => setDemoOn(true), 2500)
+  }
+
+  /** Lo que se ve resaltado: manda el mouse; si no hay, el recorrido automático. */
+  const hover = userHover ?? demoHover
 
   return (
     <div className="relative w-full" style={{ aspectRatio: `${VB.w} / ${VB.h}` }}>
@@ -97,16 +133,16 @@ export function CabaMap() {
           const cat = categories.find((c) => c.id === node.id)!
           const dim = hover !== null && hover !== node.id
           return (
-            <g key={node.id} style={{ opacity: dim ? 0.28 : 1, transition: 'opacity .25s' }}>
+            <g key={node.id} style={{ opacity: dim ? 0.28 : 1, transition: `opacity .85s ${EASE}` }}>
               <motion.path
                 d={node.track}
                 fill="none"
                 stroke={cat.hex}
                 strokeWidth={hover === node.id ? 26 : 20}
-                strokeLinecap="square"
-                strokeLinejoin="miter"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 opacity={0.15}
-                style={{ transition: 'stroke-width .25s' }}
+                style={{ transition: `stroke-width .85s ${EASE}` }}
                 initial={{ pathLength: 0 }}
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 1, delay: 0.3 + i * 0.1 }}
@@ -116,9 +152,9 @@ export function CabaMap() {
                 fill="none"
                 stroke={cat.hex}
                 strokeWidth={hover === node.id ? 13 : 9}
-                strokeLinecap="square"
-                strokeLinejoin="miter"
-                style={{ transition: 'stroke-width .25s' }}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ transition: `stroke-width .85s ${EASE}` }}
                 initial={{ pathLength: 0 }}
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 1, delay: 0.3 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
@@ -147,8 +183,10 @@ export function CabaMap() {
           <motion.button
             key={node.id}
             onClick={() => go.line(node.id)}
-            onMouseEnter={() => setHover(node.id)}
-            onMouseLeave={() => setHover(null)}
+            onMouseEnter={() => enter(node.id)}
+            onMouseLeave={leave}
+            onFocus={() => enter(node.id)}
+            onBlur={leave}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 1 + i * 0.08, type: 'spring', stiffness: 280, damping: 18 }}
@@ -160,7 +198,7 @@ export function CabaMap() {
               top: `${((node.y - VB.y) / VB.h) * 100}%`,
               borderColor: cat.hex,
               boxShadow: hover === node.id ? `0 0 0 4px ${cat.hex}33` : 'none',
-              transition: 'box-shadow .25s',
+              transition: `box-shadow .85s ${EASE}`,
             }}
           >
             <span

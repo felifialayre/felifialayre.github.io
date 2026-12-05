@@ -37,7 +37,9 @@ npm run lint      # oxlint
    - `#/` home · `#/linea/<categoryId>` recorrido · `#/linea/<cat>/<projectId>` con la ficha abierta abajo · `#/sobre-mi` (es una **sección de la home**, no otra vista: el router devuelve `{view:'home', anchor:'sobre-mi'}` y `App` scrollea).
    - Se eligió hash sobre `react-router` para evitar rewrites en Pages y porque son 4 vistas.
 
-3. **Mapa SVG + pastillas HTML alineados por aspect-ratio.** En `CabaMap.tsx` el contenedor tiene exactamente la relación de aspecto del `viewBox`, y las pastillas se posicionan en **porcentaje de las coordenadas del viewBox**. Así nunca se desalinean. Si se cambia `VB`, las pastillas siguen solas.
+3. **El mapa NO está dibujado a mano.** El contorno de CABA sale del límite administrativo de OpenStreetMap (relación 3082668) y los recorridos de las líneas son estaciones reales del subte, todo proyectado con la misma función. El generador está en `scripts/gen-caba-map.py`: se corre a mano y su salida se pega en `CabaMap.tsx`. **Si hay que retocar el mapa, se ajusta el generador, no los números a ojo** — ese fue el error de las primeras tres iteraciones.
+
+4. **Mapa SVG + pastillas HTML alineados por aspect-ratio.** En `CabaMap.tsx` el contenedor tiene exactamente la relación de aspecto del `viewBox`, y las pastillas se posicionan en **porcentaje de las coordenadas del viewBox**. Así nunca se desalinean. Si se cambia `VB`, las pastillas siguen solas.
 
 ### Temas y colores
 
@@ -65,7 +67,6 @@ npm run lint      # oxlint
 ### Diseño / técnico
 6. **Responsive en celular**: el mapa de CABA queda apretado y las pastillas se superponen. Falta una versión apilada o un mapa simplificado para pantallas angostas.
 7. **Tema claro**: funciona pero falta pasada de contraste, sobre todo en las tarjetas y el skyline.
-8. **Contorno de CABA**: ya va por la tercera iteración y está cerca; se puede seguir afinando (es un array de vértices en `CabaMap.tsx`).
 9. **SEO / compartir**: falta `og:image`, favicon propio (hoy el default de Vite) y `lang` dinámico según el idioma elegido.
 10. **Accesibilidad**: revisar foco visible en las pastillas y tarjetas, y el contraste del texto atenuado (`text-cream/45`).
 
